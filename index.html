@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0B192C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>CR Coffee Residence — Kitchen &amp; Bar Purchase Management System</title>
+
+  <!-- Inline Dynamic PWA manifest.json Placeholder -->
+  <link rel="manifest" id="pwa-manifest-link" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 140'%3E%3Crect x='2' y='2' width='216' height='136' rx='26' fill='%230B192C' stroke='%23CBD5E1' stroke-width='4'/%3E%3Cpath d='M104 34H68C45.9 34 28 51.9 28 74C28 96.1 45.9 114 68 114H92V94H68C57 94 48 85 48 74C48 63 57 54 68 54H138C149 54 158 63 158 74C158 84.3 150.2 92.8 140.2 93.9L154.5 114H180L162.8 90.4C172.1 84.8 178 74.6 178 63C178 47 165 34 149 34H104Z' fill='%23FFFFFF'/%3E%3Cpath d='M104 74H138V92H124V114H104V74Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            crNavy: '#0B192C',
+            crDeep: '#060C1A',
+            crSlate: '#1E293B',
+            crSilver: '#CBD5E1'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- PDF & Excel Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Supabase JS SDK v2 (Automatic Multi-Device Realtime Sync) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Embedded PWA manifest.json Blob Generator -->
+  <script id="inline-manifest-script">
+    (function injectInlinePWAManifest() {
+      const crSvgIcon = "data:image/svg+xml," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="108" fill="#0B192C"/>
+          <rect x="18" y="18" width="476" height="476" rx="94" fill="none" stroke="#CBD5E1" stroke-width="10"/>
+          <g transform="translate(56, 126) scale(1.82)">
+            <path d="M104 34H68C45.9086 34 28 51.9086 28 74C28 96.0914 45.9086 114 68 114H92V94H68C56.9543 94 48 85.0457 48 74C48 62.9543 56.9543 54 68 54H138C149.046 54 158 62.9543 158 74C158 84.3 150.2 92.8 140.2 93.9L154.5 114H180L162.8 90.4C172.1 84.8 178 74.6 178 63C178 46.9837 165.016 34 149 34H104Z" fill="#FFFFFF"/>
+            <path d="M104 74H138V92H124V114H104V74Z" fill="#FFFFFF"/>
+          </g>
+        </svg>`
+      );
+
+      const webManifest = {
+        name: "CR Coffee Residence — Kitchen & Bar Purchase Management System",
+        short_name: "CR Purchase",
+        description: "Executive Kitchen & Bar Purchase, Supply Buyer Market & Cloud Sync PWA for CR Coffee Residence (Maldives).",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        orientation: "portrait-primary",
+        theme_color: "#0B192C",
+        background_color: "#060C1A",
+        categories: ["business", "food", "productivity"],
+        icons: [
+          { src: crSvgIcon, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: crSvgIcon, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+
+      try {
+        const blob = new Blob([JSON.stringify(webManifest, null, 2)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(blob);
+        const linkEl = document.getElementById("pwa-manifest-link");
+        if (linkEl) linkEl.setAttribute("href", manifestUrl);
+      } catch (err) {
+        console.warn("Inline manifest setup skipped:", err);
+      }
+    })();
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', sans-serif;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: auto;
+      -webkit-tap-highlight-color: transparent;
+      max-width: 100vw;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    .drawer-enter { transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#060C1A] dark:text-slate-100 transition-colors duration-200 min-h-screen antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-[95] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Reusable Modal -->
+  <div id="custom-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 shadow-2xl p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white">Notice</h3>
+        <button type="button" onclick="closeModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-600 dark:text-slate-300 space-y-3"></div>
+      <div id="modal-footer" class="mt-5 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Supplier Invoice / Bill Preview Modal -->
+  <div id="invoice-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3.5 bg-[#0B192C] text-white flex items-center justify-between">
+        <div class="min-w-0 pr-2">
+          <h3 id="invoice-modal-title" class="font-bold text-sm truncate">Attached Supplier Invoice</h3>
+          <p id="invoice-modal-meta" class="text-[11px] text-slate-300 truncate"></p>
+        </div>
+        <button type="button" onclick="closeInvoiceModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="invoice-modal-content" class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950 min-h-[280px]"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: CLEAN LOGIN & CREATE ACCOUNT SCREEN                           -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0B192C] via-[#132642] to-[#1E3A5F]">
+    <div class="w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-600/30 bg-white dark:bg-[#0F172A]">
+      <!-- Brand Header -->
+      <div class="bg-[#0B192C] text-white px-6 pt-7 pb-6 text-center border-b border-slate-700/60">
+        <div class="flex justify-center mb-3">
+          <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-20 h-14 rounded-2xl shadow-lg">
+            <rect x="2" y="2" width="216" height="136" rx="26" fill="#0B192C" stroke="#CBD5E1" stroke-width="4"/>
+            <path d="M104 34H68C45.9086 34 28 51.9086 28 74C28 96.0914 45.9086 114 68 114H92V94H68C56.9543 94 48 85.0457 48 74C48 62.9543 56.9543 54 68 54H138C149.046 54 158 62.9543 158 74C158 84.3 150.2 92.8 140.2 93.9L154.5 114H180L162.8 90.4C172.1 84.8 178 74.6 178 63C178 46.9837 165.016 34 149 34H104Z" fill="#FFFFFF"/>
+            <path d="M104 74H138V92H124V114H104V74Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <span class="text-[10px] uppercase tracking-widest text-sky-300 font-bold">Republic of Maldives</span>
+        <h1 class="text-xl font-extrabold tracking-tight mt-0.5">CR Coffee Residence</h1>
+        <p class="text-xs text-slate-300 mt-1">Kitchen &amp; Bar Purchase Management System</p>
+      </div>
+
+      <div class="p-6">
+        <div class="flex gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-5">
+          <button type="button" id="tab-btn-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow transition">
+            Staff Login
+          </button>
+          <button type="button" id="tab-btn-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl text-slate-600 dark:text-slate-300 transition">
+            Create Account
+          </button>
+        </div>
+
+        <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-medium"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 text-slate-500 dark:text-slate-400">Phone Number</label>
+            <div class="relative">
+              <svg class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <input type="tel" id="login-phone" required placeholder="Enter phone number" class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 text-slate-500 dark:text-slate-400">Password</label>
+            <div class="relative">
+              <svg class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" id="login-password" required placeholder="Enter password" class="w-full pl-10 pr-12 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Show or Hide Password" class="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white active:bg-slate-200/70 dark:active:bg-slate-800">
+                <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="w-5 h-5 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#0B192C] hover:bg-[#162C4B] text-white dark:bg-slate-300 dark:hover:bg-slate-200 dark:text-slate-950 font-bold text-sm shadow-lg border border-slate-600/40 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <!-- Create Account Form -->
+        <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider mb-1 text-slate-500 dark:text-slate-400">Full Name</label>
+            <input type="text" id="reg-name" required placeholder="e.g. Coffee Residence" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider mb-1 text-slate-500 dark:text-slate-400">Phone Number</label>
+              <input type="tel" id="reg-phone" required placeholder="e.g. 7771234" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider mb-1 text-slate-500 dark:text-slate-400">Email (Optional)</label>
+              <input type="email" id="reg-email" placeholder="staff@crcoffee.mv" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider mb-1 text-slate-500 dark:text-slate-400">Password</label>
+            <div class="relative">
+              <input type="password" id="reg-password" required placeholder="Create password" class="w-full pl-3.5 pr-12 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+              <button type="button" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Show or Hide Password" class="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white active:bg-slate-200/70 dark:active:bg-slate-800">
+                <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="w-5 h-5 eye-closed hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider mb-1 text-slate-500 dark:text-slate-400">Staff Role</label>
+              <select id="reg-role" onchange="handleRegRoleChange()" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold outline-none">
+                <option value="Purchaser">Purchaser</option>
+                <option value="Supply Buyer">Supply Buyer</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider mb-1 text-slate-500 dark:text-slate-400">Department</label>
+              <select id="reg-department" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold outline-none disabled:opacity-80">
+                <option value="Kitchen">Kitchen</option>
+                <option value="Bar">Bar</option>
+                <option value="All" disabled class="hidden">Kitchen &amp; Bar</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider mb-1 text-slate-500 dark:text-slate-400">Select Outlet</label>
+            <select id="reg-outlet" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold outline-none"></select>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300">
+            New accounts notify <strong>Admin</strong> for approval before login is enabled.
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-[#0B192C] hover:bg-[#162C4B] text-white dark:bg-slate-300 dark:hover:bg-slate-200 dark:text-slate-950 font-bold text-sm shadow-lg border border-slate-600/40 flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span>Create Account</span>
+          </button>
+        </form>
+
+        <!-- Login Landing Page Copyright -->
+        <div class="mt-5 pt-3 border-t border-slate-200/80 dark:border-slate-800 text-center">
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Copy rights 2026 CR Coffee residence</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: MAIN APPLICATION SHELL                                        -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col safe-top safe-bottom">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-[#0B192C] text-white border-b border-slate-800 shadow-md">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 relative">
+        <!-- Left: Hamburger + CR Logo + Outlet Badge/Dropdown -->
+        <div id="header-left-group" class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="openDrawer()" aria-label="Open Menu" class="p-2.5 rounded-xl bg-white/10 dark:bg-slate-700/80 dark:border dark:border-slate-500 hover:bg-white/20 active:scale-95 text-white transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+
+          <div onclick="navigateTo('dashboard')" class="flex items-center gap-2 cursor-pointer shrink-0">
+            <svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-10 h-7 rounded-lg shrink-0">
+              <rect x="2" y="2" width="216" height="136" rx="26" fill="#162C4B" stroke="#CBD5E1" stroke-width="4"/>
+              <path d="M104 34H68C45.9086 34 28 51.9086 28 74C28 96.0914 45.9086 114 68 114H92V94H68C56.9543 94 48 85.0457 48 74C48 62.9543 56.9543 54 68 54H138C149.046 54 158 62.9543 158 74C158 84.3 150.2 92.8 140.2 93.9L154.5 114H180L162.8 90.4C172.1 84.8 178 74.6 178 63C178 46.9837 165.016 34 149 34H104Z" fill="#FFFFFF"/>
+              <path d="M104 74H138V92H124V114H104V74Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+
+          <!-- Outlet Dropdown (Super Admin & Admin ONLY) -->
+          <div id="header-outlet-admin-wrap" class="hidden items-center gap-1.5 bg-slate-900 dark:bg-slate-800 border border-slate-700 dark:border-slate-500 rounded-xl px-2.5 py-1.5 min-w-0">
+            <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <select id="header-outlet-select" onchange="switchOutlet(this.value)" class="bg-transparent text-xs font-bold text-white outline-none max-w-[140px] sm:max-w-[215px] truncate"></select>
+          </div>
+
+          <!-- Locked Outlet Badge (Purchaser, Supply Buyer, Bar Staff) -->
+          <div id="header-outlet-locked-wrap" class="hidden items-center gap-1.5 bg-slate-900/90 dark:bg-slate-800 border border-slate-700/80 dark:border-slate-500 rounded-xl px-2.5 py-1.5 min-w-0">
+            <svg class="w-3 h-3 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="header-outlet-locked-name" class="text-xs font-bold text-slate-100 max-w-[155px] sm:max-w-[230px] truncate">CR Coffee Residence Male</span>
+          </div>
+        </div>
+
+        <!-- Right: Collapsible Compact Search Icon + Admin-Only Approval Bell -->
+        <div id="header-search-wrapper" class="flex items-center gap-2 shrink-0">
+          <!-- Compact Search Toggle Button -->
+          <button type="button" id="search-toggle-btn" onclick="expandHeaderSearch()" aria-label="Search Products" class="p-2.5 rounded-xl bg-white/10 dark:bg-slate-700/80 dark:border dark:border-slate-500 hover:bg-white/20 active:scale-95 text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+
+          <!-- Expanded Search Bar Overlay (Auto-closes when clicking anywhere outside) -->
+          <div id="header-search-expanded" class="hidden items-center gap-1.5 bg-slate-900 dark:bg-slate-800 border border-sky-400 rounded-xl px-2.5 py-1.5 w-[64vw] sm:w-72 transition-all shadow-lg">
+            <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="global-product-search" oninput="handleGlobalSearch(this.value)" placeholder="Search all categories..." class="w-full bg-transparent text-xs text-white placeholder-slate-400 outline-none" />
+            <button type="button" onclick="clearAndCloseHeaderSearch()" aria-label="Clear and Close Search" class="p-1 text-slate-400 hover:text-white shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <!-- Admin-Only Approval Notification Bell -->
+          <button type="button" id="admin-notif-btn" onclick="navigateTo('admin')" title="Pending Staff Approvals" class="hidden relative p-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="admin-notif-badge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- COMPACT ADAPTIVE HAMBURGER DRAWER (Fits content, extends on growth)   -->
+    <!-- ===================================================================== -->
+    <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm"></div>
+    <aside id="left-drawer" class="fixed top-0 left-0 z-50 w-fit min-w-[220px] max-w-[82vw] h-auto max-h-[100dvh] rounded-br-3xl bg-white dark:bg-[#0B192C] border-r border-b border-slate-200 dark:border-slate-700 shadow-2xl transform -translate-x-full drawer-enter flex flex-col overflow-y-auto safe-top">
+      <div class="p-3">
+        <!-- Compact Drawer Profile Header (Clickable to open Profile Modal) -->
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2 border-b border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="openProfileModal()" class="flex items-center gap-2 min-w-0 text-left hover:opacity-90">
+            <div id="drawer-user-avatar" class="w-8 h-8 rounded-xl bg-[#0B192C] dark:bg-slate-300 text-white dark:text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0">U</div>
+            <div class="min-w-0">
+              <div id="drawer-user-name" class="font-bold text-xs truncate">User Name</div>
+              <div class="flex items-center gap-1 text-[10px]">
+                <span id="drawer-user-role" class="font-bold text-sky-600 dark:text-sky-400">Role</span>
+                <span class="text-slate-400">•</span>
+                <span id="drawer-user-dept" class="font-semibold text-emerald-600 dark:text-emerald-400">Kitchen</span>
+              </div>
+            </div>
+          </button>
+          <button type="button" onclick="closeDrawer()" aria-label="Close Menu" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Compact Auto-Extending Navigation Links -->
+        <nav id="drawer-nav-list" class="space-y-1">
+          <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap transition">
+            <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span data-i18n="navDashboard">Dashboard</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('purchase')" data-nav="purchase" class="drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap transition">
+            <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span data-i18n="navPurchase">Kitchen Purchase &amp; Supply</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('settings')" data-nav="settings" class="drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap transition">
+            <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span data-i18n="navSettings">Settings</span>
+          </button>
+
+          <!-- Admin Pannel (Visible ONLY to Super Admin & Admin) -->
+          <button type="button" id="drawer-admin-btn" onclick="navigateTo('admin')" data-nav="admin" class="drawer-nav-btn hidden w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap transition">
+            <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span id="drawer-admin-label" class="truncate">Admin Pannel</span>
+            <span id="drawer-admin-badge" class="hidden ml-1.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-red-600 text-white">0</span>
+          </button>
+
+          <button type="button" onclick="navigateTo('help')" data-nav="help" class="drawer-nav-btn w-full flex items-center justify-start gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-left whitespace-nowrap transition">
+            <svg class="w-4 h-4 text-teal-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span data-i18n="navHelp">Help &amp; Guide</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Compact Bottom Logout & Version Section -->
+      <div class="p-3 pt-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 rounded-br-3xl space-y-2">
+        <button type="button" onclick="logoutUser()" class="w-full py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span data-i18n="navLogout">Logout</span>
+        </button>
+        <div class="flex items-center justify-between px-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+          <span>App Version</span>
+          <span id="drawer-app-version" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-sky-300 font-mono">v-1.1.1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- MAIN DYNAMIC CONTENT CONTAINER                                      -->
+    <!-- =================================================================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5">
+
+      <!-- ================================================================= -->
+      <!-- SECTION A: EXECUTIVE DASHBOARD (DAILY DEFAULT + CANVAS CHART)     -->
+      <!-- ================================================================= -->
+      <section id="view-dashboard" class="space-y-4">
+        <div class="bg-white dark:bg-[#0F172A] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="dash-outlet-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300">CR Coffee Residence Male</span>
+                <span id="dash-dept-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">Kitchen &amp; Bar</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold mt-1" data-i18n="dashTitle">Kitchen &amp; Bar Purchase Dashboard</h2>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- Admin / Super Admin Department Switcher -->
+              <div id="dash-dept-switcher" class="hidden items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+                <button type="button" onclick="setAdminDeptScope('All')" data-dscope="All" class="dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold">All</button>
+                <button type="button" onclick="setAdminDeptScope('Kitchen')" data-dscope="Kitchen" class="dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">Kitchen</button>
+                <button type="button" onclick="setAdminDeptScope('Bar')" data-dscope="Bar" class="dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">Bar</button>
+              </div>
+
+              <button type="button" onclick="navigateTo('purchase')" class="px-3.5 py-2 rounded-2xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-extrabold shadow flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <span data-i18n="btnPurchaseSupply">Purchase &amp; Supply</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dashboard Period Filter Bar -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" onclick="setDashFilter('today')" data-dfilter="today" class="dash-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950" data-i18n="filterDaily">Daily</button>
+            <button type="button" onclick="setDashFilter('weekly')" data-dfilter="weekly" class="dash-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300" data-i18n="filterWeekly">Weekly</button>
+            <button type="button" onclick="setDashFilter('monthly')" data-dfilter="monthly" class="dash-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300" data-i18n="filterMonthly">Monthly</button>
+            <button type="button" onclick="setDashFilter('custom')" data-dfilter="custom" class="dash-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300" data-i18n="filterCustom">Custom</button>
+            <button type="button" onclick="setDashFilter('year')" data-dfilter="year" class="dash-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300" data-i18n="filterYear">Year</button>
+
+            <div id="dash-custom-dates" class="hidden flex items-center gap-1.5 ml-auto">
+              <input type="date" id="dash-start-date" onchange="renderDashboard()" class="px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold" />
+              <span class="text-xs text-slate-400">to</span>
+              <input type="date" id="dash-end-date" onchange="renderDashboard()" class="px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold" />
+            </div>
+
+            <div id="dash-year-picker" class="hidden ml-auto">
+              <select id="dash-year-select" onchange="renderDashboard()" class="px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold">
+                <option value="2026" selected>2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 KPI Cards (Includes Clickable Order Detail Slot) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="kpiSpend">Total Purchase</span>
+              <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div id="kpi-total-spend" class="text-lg sm:text-xl font-extrabold truncate">MVR 0.00</div>
+            <div id="kpi-period-label" class="text-[11px] text-slate-400 mt-0.5">Daily total</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="kpiOrders">Orders</span>
+              <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div id="kpi-order-count" class="text-lg sm:text-xl font-extrabold">0</div>
+            <div id="kpi-pending-sub" class="text-[11px] text-amber-500 font-semibold mt-0.5">0 unbought</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="kpiTopItem">Top Item</span>
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <div id="kpi-top-item" class="text-sm sm:text-base font-extrabold truncate">—</div>
+            <div id="kpi-top-item-val" class="text-[11px] text-slate-400 mt-0.5">MVR 0.00</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400" data-i18n="kpiTopCat">Top Category</span>
+              <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            </div>
+            <div id="kpi-top-cat" class="text-sm sm:text-base font-extrabold truncate">—</div>
+            <div id="kpi-top-cat-val" class="text-[11px] text-slate-400 mt-0.5">MVR 0.00</div>
+          </div>
+
+          <!-- Clickable Order Detail & Bills Slot -->
+          <button type="button" onclick="navigateTo('order-detail')" class="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-gradient-to-br from-[#0B192C] to-[#162C4B] dark:from-slate-800 dark:to-slate-900 text-white border border-sky-500/40 dark:border-slate-600 shadow-md hover:shadow-lg active:scale-[0.98] transition text-left flex flex-col justify-between group">
+            <div class="flex items-center justify-between w-full mb-1.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">Order Detail</span>
+              <span class="p-1 rounded-lg bg-white/10 group-hover:bg-sky-500/30 transition">
+                <svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </div>
+            <div id="kpi-order-detail-count" class="text-base sm:text-lg font-extrabold text-white">0 Bills</div>
+            <div class="text-[11px] text-slate-300 mt-0.5 flex items-center gap-1">
+              <span>View list &amp; bills</span>
+              <span class="text-sky-300 font-bold">→</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Highest Buying to Lowest Buying Table + Interactive Canvas Spend Chart -->
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm sm:text-base" data-i18n="rankTitle">Highest to Lowest Buying Purchase</h3>
+                <p class="text-[11px] text-slate-500">Total net price &amp; quantity by product</p>
+              </div>
+              <button type="button" onclick="toggleRankSort()" id="rank-sort-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 dark:text-slate-100 dark:border dark:border-slate-500 text-xs font-bold flex items-center gap-1.5 shrink-0">
+                <span>High → Low</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-900/80 text-slate-500 uppercase text-[10px]">
+                  <tr>
+                    <th class="px-3.5 py-2.5">#</th>
+                    <th class="px-3.5 py-2.5">Product</th>
+                    <th class="px-3.5 py-2.5 text-right">Qty</th>
+                    <th class="px-3.5 py-2.5 text-right">Net Price</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-ranking-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-3 flex flex-col">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base" data-i18n="catShareTitle">Category Expense Chart</h3>
+              <p class="text-[11px] text-slate-500">Visual spend breakdown</p>
+            </div>
+            <div class="w-full h-44 relative">
+              <canvas id="category-spend-canvas" class="w-full h-full block"></canvas>
+            </div>
+            <div id="dash-category-bars" class="space-y-2.5 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION B: KITCHEN & BAR PURCHASE & SUPPLY WORKSPACE              -->
+      <!-- ================================================================= -->
+      <section id="view-purchase" class="hidden space-y-4">
+        <!-- Top Workspace Action Bar: Purchase Requisition + Supply Buyer Market + Clear + Submit -->
+        <div class="bg-white dark:bg-[#0F172A] p-3.5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="switchPurchaseSubTab('catalog')" id="subtab-catalog" class="px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 shadow flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span data-i18n="tabRequisition">Purchase Requisition</span>
+            </button>
+
+            <button type="button" onclick="switchPurchaseSubTab('supply')" id="subtab-supply" class="px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              <span data-i18n="tabSupplyMarket">Supply Buyer Market</span>
+              <span id="pending-supply-pill" class="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold">0</span>
+            </button>
+
+            <!-- Top-Side Clear & Submit Requisition Controls -->
+            <div id="top-requisition-actions" class="flex items-center gap-1.5 ml-auto sm:ml-1">
+              <button type="button" onclick="resetDraftQuantities()" class="px-3 py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-700 dark:border dark:border-slate-500 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold" data-i18n="btnClear">Clear</button>
+              <button type="button" onclick="submitPurchaserOrder()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span data-i18n="btnSubmit">Submit</span>
+                <span id="top-submit-count" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Direct Social Share Buttons (Shares Exact Submitted Order Only) -->
+          <div class="grid grid-cols-3 sm:flex items-center gap-1.5">
+            <button type="button" onclick="shareExactOrderWhatsApp()" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center justify-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>WhatsApp</span>
+            </button>
+            <button type="button" onclick="shareExactOrderViber()" class="px-2.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold flex items-center justify-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>Viber</span>
+            </button>
+            <button type="button" onclick="shareExactOrderPDF()" class="px-2.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold flex items-center justify-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+              <span>PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW B1: PURCHASE REQUISITION CATALOG -->
+        <div id="purchase-catalog-panel" class="space-y-3.5">
+          <div class="bg-white dark:bg-[#0F172A] p-3.5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Categories</span>
+                <!-- Admin / Super Admin Department Switcher -->
+                <div id="catalog-dept-switcher" class="hidden items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+                  <button type="button" onclick="setAdminDeptScope('All')" data-dscope="All" class="dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-bold">All</button>
+                  <button type="button" onclick="setAdminDeptScope('Kitchen')" data-dscope="Kitchen" class="dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">Kitchen</button>
+                  <button type="button" onclick="setAdminDeptScope('Bar')" data-dscope="Bar" class="dscope-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold">Bar</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="search-all-badge" class="hidden px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-bold">Searching All Categories</span>
+                <span id="draft-selected-count" class="text-xs font-bold text-sky-600 dark:text-sky-300">0 selected</span>
+              </div>
+            </div>
+            <div id="category-pills-container" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+          </div>
+
+          <!-- Clean Mobile Product Cards (13% larger bold name, 8% larger photo, no photo upload buttons here) -->
+          <div id="catalog-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- SUB-VIEW B2: SUPPLY BUYER MARKET FULFILLMENT & LIVE NET PRICE TALLY -->
+        <div id="purchase-supply-panel" class="hidden space-y-4">
+          <div class="bg-white dark:bg-[#0F172A] p-3.5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="p-2 rounded-xl bg-sky-500/15 text-sky-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-400">Select Date</label>
+                <input type="date" id="supply-date-filter" onchange="renderSupplyFulfillment()" class="px-2.5 py-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] flex-wrap">
+              <span id="supply-dept-scope-pill" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold">Kitchen &amp; Bar</span>
+              <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold" id="supply-unbought-stat">Not Bought: 0</span>
+              <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold" id="supply-bought-stat">Bought: 0</span>
+            </div>
+          </div>
+
+          <!-- Live Auto-Calculated Supply Market Net Price Tally Banner -->
+          <div class="grid grid-cols-3 gap-2.5 bg-[#0B192C] dark:bg-slate-900 text-white p-3.5 rounded-3xl border border-slate-700 shadow-sm">
+            <div>
+              <div class="text-[10px] uppercase font-bold text-amber-300">Pending Net Tally</div>
+              <div id="tally-pending-net" class="text-sm sm:text-base font-extrabold mt-0.5">MVR 0.00</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase font-bold text-emerald-300">Bought Net Tally</div>
+              <div id="tally-bought-net" class="text-sm sm:text-base font-extrabold mt-0.5">MVR 0.00</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase font-bold text-sky-300">Combined Market Tally</div>
+              <div id="tally-combined-net" class="text-sm sm:text-base font-extrabold text-sky-300 mt-0.5">MVR 0.00</div>
+            </div>
+          </div>
+
+          <!-- Submitted Orders History Bar (Allows sharing any exact submitted order batch) -->
+          <div id="submitted-orders-bar" class="hidden rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 space-y-2">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Submitted Orders on Selected Date (Tap to Share Exact List)</div>
+            <div id="submitted-orders-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Pending / Not Bought Items -->
+          <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-amber-500/10 border-b border-amber-500/20">
+              <h3 class="font-bold text-xs sm:text-sm text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                <span>Pending / Not Bought Items</span>
+              </h3>
+            </div>
+            <div id="supply-pending-list" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
+          </div>
+
+          <!-- Bought & Submitted Items (Locked) -->
+          <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-emerald-500/10 border-b border-emerald-500/20">
+              <h3 class="font-bold text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                <span>Bought &amp; Submitted Items (Locked)</span>
+              </h3>
+            </div>
+            <div id="supply-completed-list" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION C: SETTINGS (CLEAN ACCORDION CARDS)                       -->
+      <!-- ================================================================= -->
+      <section id="view-settings" class="hidden max-w-2xl mx-auto space-y-3">
+        <div class="bg-white dark:bg-[#0F172A] p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h2 class="text-lg font-extrabold" data-i18n="navSettings">Settings</h2>
+          <p class="text-xs text-slate-500">Tap any setting option below to expand and configure</p>
+        </div>
+
+        <!-- Dropdown 1: Currency Configuration -->
+        <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <button type="button" onclick="toggleSettingAccordion('acc-currency')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="8" x2="12" y2="16"/><path d="M9.5 10.5c0-.83 1.12-1.5 2.5-1.5s2.5.67 2.5 1.5-1.12 1.5-2.5 1.5-2.5.67-2.5 1.5 1.12 1.5 2.5 1.5 2.5-.67 2.5-1.5"/></svg>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Currency Configuration</div>
+                <div class="text-[11px] text-slate-500">Active: <span id="acc-currency-preview" class="font-bold text-emerald-500">MVR</span></div>
+              </div>
+            </div>
+            <svg id="icon-acc-currency" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="acc-currency" class="hidden px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <label class="block text-xs font-semibold text-slate-500">Select Display Currency</label>
+            <select id="settings-currency-select" onchange="changeCurrency(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none">
+              <option value="MVR">MVR — Maldivian Rufiyaa (Default)</option>
+              <option value="USD">USD — US Dollar ($)</option>
+              <option value="EUR">EUR — Euro (€)</option>
+              <option value="LKR">LKR — Sri Lankan Rupee (Rs)</option>
+              <option value="BDT">BDT — Bangladeshi Taka (৳)</option>
+              <option value="INR">INR — Indian Rupee (₹)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dropdown 2: Appearance & Theme Mode -->
+        <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <button type="button" onclick="toggleSettingAccordion('acc-theme')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 rounded-xl bg-amber-500/15 text-amber-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Appearance &amp; Theme Mode</div>
+                <div class="text-[11px] text-slate-500">Current: <span id="settings-theme-preview" class="font-bold text-amber-500">Light Mode</span></div>
+              </div>
+            </div>
+            <svg id="icon-acc-theme" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="acc-theme" class="hidden px-4 pb-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <span class="text-xs font-medium">Switch Light or Dark Navy mode</span>
+            <button type="button" onclick="toggleTheme()" class="px-4 py-2 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-bold">Toggle Light / Dark</button>
+          </div>
+        </div>
+
+        <!-- Dropdown 3: Language Selection (Resets to English on Logout) -->
+        <div class="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <button type="button" onclick="toggleSettingAccordion('acc-language')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Language Selection</div>
+                <div class="text-[11px] text-slate-500">Active: <span id="settings-lang-preview" class="font-bold text-indigo-500">English</span> (Resets on logout)</div>
+              </div>
+            </div>
+            <svg id="icon-acc-language" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="acc-language" class="hidden px-4 pb-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <label class="block text-xs font-semibold text-slate-500">Select Application Language</label>
+            <select id="settings-lang-select" onchange="changeLanguage(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none">
+              <option value="en">English (Default)</option>
+              <option value="bn">Bengali — বাংলা</option>
+              <option value="dv">Maldives: Dhivehi — ދިވެހި</option>
+              <option value="si">Sinhala — සිංහල</option>
+              <option value="ne">Nepali — नेपाली</option>
+              <option value="hi">Hindi — हिन्दी</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dropdown 4: Standalone Products Photo, Name & Catalogue Manager (Super Admin & Admin ONLY) -->
+        <div id="settings-catalog-group" class="hidden rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <button type="button" onclick="navigateTo('catalog-manager')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 rounded-xl bg-amber-500/15 text-amber-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Products Photo, Name &amp; Catalogue Manager</div>
+                <div class="text-[11px] text-slate-500">Manage product photos, edit product names, categories &amp; save changes</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Dropdown 5: Outlet Management (Super Admin & Admin ONLY) -->
+        <div id="settings-outlet-group" class="hidden rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <button type="button" onclick="toggleSettingAccordion('acc-outlet')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 rounded-xl bg-sky-500/15 text-sky-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Outlet Management (Super Admin &amp; Admin)</div>
+                <div class="text-[11px] text-slate-500">Create new restaurant outlets with isolated data</div>
+              </div>
+            </div>
+            <svg id="icon-acc-outlet" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="acc-outlet" class="hidden px-4 pb-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div id="settings-outlets-list" class="flex flex-wrap gap-1.5"></div>
+            <form onsubmit="handleCreateOutlet(event)" class="space-y-2">
+              <input type="text" id="new-outlet-name" required placeholder="New outlet name (e.g. CR Hulhumale)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs outline-none" />
+              <div class="flex gap-2">
+                <input type="text" id="new-outlet-loc" placeholder="Island / Location" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs outline-none" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-bold shrink-0">+ Create</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Dropdown 6: Backup & Reset Data (Super Admin & Admin ONLY) -->
+        <div id="settings-backup-group" class="hidden rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <button type="button" onclick="toggleSettingAccordion('acc-backup')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 rounded-xl bg-purple-500/15 text-purple-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Backup &amp; Reset Data</div>
+                <div class="text-[11px] text-slate-500">Export JSON backup, restore file, or reset</div>
+              </div>
+            </div>
+            <svg id="icon-acc-backup" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="acc-backup" class="hidden px-4 pb-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
+            <button type="button" onclick="exportBackupJSON()" class="flex-1 py-2.5 px-3 rounded-xl bg-sky-600 text-white text-xs font-bold">Export JSON</button>
+            <label class="flex-1 py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-center text-xs font-bold cursor-pointer">
+              Restore JSON
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="confirmFactoryReset()" class="w-full py-2.5 px-3 rounded-xl bg-red-600 text-white text-xs font-bold">Factory Reset Data</button>
+          </div>
+        </div>
+
+        <!-- Dropdown 7: Supabase Database for Cloud Data Sync (Super Admin & Admin ONLY) -->
+        <div id="settings-firestore-group" class="hidden rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <button type="button" onclick="toggleSettingAccordion('acc-firestore')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+            <div class="flex items-center gap-3">
+              <div class="p-2.5 rounded-xl bg-teal-500/15 text-teal-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Supabase Database for Cloud Data Sync</div>
+                <div class="text-[11px] text-teal-600 dark:text-teal-400 font-semibold" id="firestore-status-badge">Connected to Supabase (Live Sync Active)</div>
+              </div>
+            </div>
+            <svg id="icon-acc-firestore" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="acc-firestore" class="hidden px-4 pb-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <p class="text-xs text-slate-500">Live Supabase Realtime sync is active for <strong>CR Purchase Management</strong> (table: <code class="font-mono">public.purchase_records</code>). All changes auto-sync in real time across devices.</p>
+            <button type="button" onclick="forceManualCloudPush()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">Sync Now to Supabase Cloud</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION C2: STANDALONE PRODUCTS PHOTO, NAME & CATALOGUE MANAGER   -->
+      <!-- ================================================================= -->
+      <section id="view-catalog-manager" class="hidden space-y-4">
+        <div class="bg-white dark:bg-[#0F172A] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="navigateTo('settings')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:bg-slate-200 transition" title="Back to Settings">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-300">Catalogue &amp; Media Manager</span>
+              <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">Products Photo, Name &amp; Catalogue Manager</h2>
+              <p class="text-xs text-slate-500">Edit product names, upload or remove photos, add new items or categories, and save changes</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="saveCatalogManagerChanges()" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold shadow-lg flex items-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Save Change</span>
+          </button>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h3 class="font-bold text-sm sm:text-base">Kitchen &amp; Bar Catalog — Edit Names, Photos, Add/Remove &amp; Excel</h3>
+              <p class="text-xs text-slate-500">Update any product name, category, or photo below, then tap <strong>Save Change</strong> to sync across all devices</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="downloadDemoExcel()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 dark:text-slate-100 hover:bg-slate-200 text-xs font-bold">Demo Excel</button>
+              <button type="button" onclick="exportCatalogExcel()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">Export Excel</button>
+              <label class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                Import Excel
+                <input type="file" accept=".xlsx,.xls,.csv" onchange="importCatalogExcel(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Add New Catalog Item Form with Department + Category "+" Creator -->
+          <form onsubmit="handleAddCatalogItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <input type="text" id="new-item-name" required placeholder="New Item Name" class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none" />
+
+            <select id="new-item-dept" onchange="populateAdminCategoryDropdown()" class="sm:col-span-2 px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none">
+              <option value="Kitchen">Kitchen</option>
+              <option value="Bar">Bar</option>
+            </select>
+
+            <div class="sm:col-span-3 flex items-center gap-1">
+              <select id="new-item-category" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold outline-none"></select>
+              <button type="button" onclick="openCreateCategoryModal()" title="Create New Category" class="w-9 h-9 rounded-xl bg-[#0B192C] hover:bg-[#162C4B] text-white dark:bg-slate-300 dark:text-slate-950 font-extrabold text-base flex items-center justify-center shrink-0">+</button>
+            </div>
+
+            <div class="sm:col-span-2 flex gap-1.5">
+              <select id="new-item-unit" class="w-16 px-2 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold outline-none">
+                <option value="kg">kg</option>
+                <option value="gm">gm</option>
+                <option value="bag">bag</option>
+                <option value="pkt">pkt</option>
+                <option value="pcs">pcs</option>
+                <option value="ltr">ltr</option>
+                <option value="box">box</option>
+              </select>
+              <label class="flex-1 px-2 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-center cursor-pointer truncate">
+                <span id="new-item-photo-label">+ Photo</span>
+                <input type="file" id="new-item-photo-input" accept="image/*" onchange="previewNewItemPhotoName(event)" class="hidden" />
+              </label>
+            </div>
+
+            <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Add Item</button>
+          </form>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+              <input type="text" id="admin-photo-search" oninput="renderAdminPhotoManager()" placeholder="Search items to edit name, category, photo or delete..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs outline-none" />
+              <select id="admin-dept-filter" onchange="renderAdminPhotoManager()" class="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-bold outline-none">
+                <option value="All">All Depts</option>
+                <option value="Kitchen">Kitchen</option>
+                <option value="Bar">Bar</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="admin-catalog-total" class="text-xs font-bold text-slate-400">0 items</span>
+              <button type="button" onclick="saveCatalogManagerChanges()" class="px-3.5 py-2 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-extrabold shadow">Save Change</button>
+            </div>
+          </div>
+          <div id="admin-photo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION C3: ORDER DETAIL & ATTACHED BILLS EXPLORER PAGE           -->
+      <!-- ================================================================= -->
+      <section id="view-order-detail" class="hidden space-y-4">
+        <div class="bg-white dark:bg-[#0F172A] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="navigateTo('dashboard')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 dark:border dark:border-slate-600 text-slate-700 dark:text-slate-100 hover:bg-slate-200 transition" title="Back to Dashboard">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="od-outlet-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300">CR Coffee Residence Male</span>
+                  <span id="od-dept-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">Kitchen &amp; Bar</span>
+                </div>
+                <h2 class="text-lg sm:text-xl font-extrabold mt-1">Order Detail &amp; Attached Bills</h2>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="od-total-spend-badge" class="px-3 py-1.5 rounded-xl bg-[#0B192C] text-white dark:bg-slate-300 dark:text-slate-950 text-xs font-extrabold shadow">Total: MVR 0.00</span>
+            </div>
+          </div>
+
+          <!-- Date Selectable Filter + Product Search Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="sm:col-span-5 flex items-center gap-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-3 py-2">
+              <svg class="w-4 h-4 text-sky-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <div class="flex-1 min-w-0">
+                <label for="od-date-filter" class="block text-[10px] font-bold uppercase text-slate-400">Select Date</label>
+                <input type="date" id="od-date-filter" onchange="renderOrderDetailPage()" class="w-full bg-transparent text-xs font-bold text-slate-900 dark:text-white outline-none" />
+              </div>
+              <button type="button" id="od-clear-date-btn" onclick="clearOrderDetailDate()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-[11px] font-bold shrink-0">All Dates</button>
+            </div>
+
+            <div class="sm:col-span-7 flex items-center gap-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-3 py-2">
+              <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <div class="flex-1 min-w-0">
+                <label for="od-product-search" class="block text-[10px] font-bold uppercase text-slate-400">Search Product</label>
+                <input type="text" id="od-product-search" oninput="renderOrderDetailPage()" placeholder="Type product name to filter list..." class="w-full bg-transparent text-xs font-semibold text-slate-900 dark:text-white placeholder-slate-400 outline-none" />
+              </div>
+              <button type="button" id="od-clear-search-btn" onclick="clearOrderDetailSearch()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 dark:text-slate-100 text-[11px] font-bold shrink-0">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Professional List-Wise Brought Submitted Items & Bills Table/Cards -->
+        <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">Brought &amp; Submitted Items List</h3>
+              <p id="od-filter-subtitle" class="text-[11px] text-slate-500">Showing all submitted bills &amp; items across all dates</p>
+            </div>
+            <span id="od-item-count-badge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-extrabold">0 items</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100/80 dark:bg-slate-900 text-slate-500 uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Product Name</th>
+                  <th class="px-4 py-3 text-right">Quantity</th>
+                  <th class="px-4 py-3 text-right">Net Price</th>
+                  <th class="px-4 py-3 text-right">Attached Bill</th>
+                </tr>
+              </thead>
+              <tbody id="od-list-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION D: ADMIN PANNEL (STAFF DIRECTORY & APPROVALS ONLY)        -->
+      <!-- ================================================================= -->
+      <section id="view-admin" class="hidden space-y-5">
+        <div class="bg-white dark:bg-[#0F172A] p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="admin-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/15 text-amber-600 dark:text-amber-300">Admin Pannel</span>
+            <h2 class="text-lg sm:text-xl font-extrabold mt-1">Admin Pannel</h2>
+            <p class="text-xs text-slate-500">Manage staff credentials, outlet assignments, roles &amp; new registration approvals</p>
+          </div>
+        </div>
+
+        <!-- Staff Accounts, Passwords & Admin Approval Queue -->
+        <div class="rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800">
+            <h3 class="font-bold text-sm sm:text-base">Staff Directory, Passwords &amp; Approvals</h3>
+            <p class="text-xs text-slate-500">View staff phone numbers, login passwords, departments, roles &amp; outlets. Only Admin can approve new registrations.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-900/80 text-slate-500 uppercase text-[10px]">
+                <tr>
+                  <th class="px-3.5 py-3">Name</th>
+                  <th class="px-3.5 py-3">Phone</th>
+                  <th class="px-3.5 py-3">Password</th>
+                  <th class="px-3.5 py-3">Outlet</th>
+                  <th class="px-3.5 py-3">Dept</th>
+                  <th class="px-3.5 py-3">Role</th>
+                  <th class="px-3.5 py-3">Status</th>
+                  <th class="px-3.5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION E: HELP & WORKFLOW GUIDE                                  -->
+      <!-- ================================================================= -->
+      <section id="view-help" class="hidden max-w-3xl mx-auto space-y-4">
+        <div class="bg-[#0B192C] text-white p-5 rounded-3xl shadow-lg">
+          <h2 class="text-lg sm:text-xl font-extrabold">CR Coffee Residence — Operational Guide</h2>
+          <p class="text-xs text-slate-300 mt-1">Step-by-step instructions for Kitchen &amp; Bar Purchasers, Supply Buyers, Admins &amp; Super Admins</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="w-7 h-7 rounded-xl bg-sky-500/15 text-sky-500 font-bold text-xs flex items-center justify-center">1</div>
+            <h3 class="font-bold text-sm">Adding &amp; Submitting Kitchen / Bar Orders</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Open <strong>Kitchen Purchase &amp; Supply</strong>, enter quantities and units (<strong>gm, kg, bag, pkt, pcs, ltr, box</strong>), and tap <strong>Submit</strong> at the top bar. Kitchen and Bar orders stay strictly separated by outlet and department.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-500 font-bold text-xs flex items-center justify-center">2</div>
+            <h3 class="font-bold text-sm">Supply Buyer Market &amp; Net Price Tally</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Supply Buyers see both Kitchen and Bar items for their outlet. Enter <strong>Bought Qty</strong> and <strong>Net Price</strong> to view real-time unit rates and the live auto-calculated Market Tally banner, attach bills, and submit.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-500 font-bold text-xs flex items-center justify-center">3</div>
+            <h3 class="font-bold text-sm">Clean Social Sharing with Purchaser Name</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Tap <strong>WhatsApp</strong>, <strong>Viber</strong>, or <strong>PDF</strong> to share the exact submitted order formatted with Outlet Name, Date, Purchaser Name, and clean numbered items.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <div class="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-500 font-bold text-xs flex items-center justify-center">4</div>
+            <h3 class="font-bold text-sm">Admin Catalog &amp; Photo Management</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Super Admins and Admins can edit any product name inline, upload or remove product photos, and manage staff roles and approvals inside the <strong>Admin Control Center</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION ENGINE                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    const APP_VERSION = 'v-1.1.1';
+    const STORAGE_KEY = 'cr_coffee_residence_kb_v6';
+
+    const DEFAULT_OUTLETS = [
+      { id: 'outlet-male', name: 'CR Coffee Residence Male', location: 'Malé, Maldives' },
+      { id: 'outlet-dinners', name: 'Dinners Residence', location: 'Malé, Maldives' },
+      { id: 'outlet-xclusive', name: 'CR Xclusive', location: 'Hulhumalé, Maldives' }
+    ];
+
+    const DEFAULT_USERS = [
+      { id: 'u-super', name: 'Super Admin', phone: '7770001', email: 'superadmin@crcoffee.mv', password: 'super123', role: 'Super Admin', department: 'All', outletId: 'outlet-male', status: 'approved' },
+      { id: 'u-admin', name: 'Admin Manager', phone: '7770002', email: 'admin@crcoffee.mv', password: 'admin123', role: 'Admin', department: 'All', outletId: 'outlet-male', status: 'approved' },
+      { id: 'u-purchaser', name: 'Kitchen Purchaser', phone: '7770003', email: 'purchaser@crcoffee.mv', password: 'purchase123', role: 'Purchaser', department: 'Kitchen', outletId: 'outlet-male', status: 'approved' },
+      { id: 'u-buyer', name: 'Supply Buyer', phone: '7770004', email: 'buyer@crcoffee.mv', password: 'buyer123', role: 'Supply Buyer', department: 'All', outletId: 'outlet-male', status: 'approved' },
+      { id: 'u-bar', name: 'Bar Staff', phone: '7770005', email: 'bar@crcoffee.mv', password: 'bar123', role: 'Purchaser', department: 'Bar', outletId: 'outlet-male', status: 'approved' }
+    ];
+
+    const CURRENCY_RATES = {
+      MVR: { symbol: 'MVR ', rate: 1 },
+      USD: { symbol: '$', rate: 0.065 },
+      EUR: { symbol: '€', rate: 0.060 },
+      LKR: { symbol: 'Rs ', rate: 19.5 },
+      BDT: { symbol: '৳', rate: 7.75 },
+      INR: { symbol: '₹', rate: 5.45 }
+    };
+
+    const UNITS = ['gm', 'kg', 'bag', 'pkt', 'pcs', 'ltr', 'box'];
+
+    const RAW_KITCHEN_CATALOG = [
+      ['Onion', 'Vegetable & Fruits', 'kg', '🧅'],
+      ['Garlic', 'Vegetable & Fruits', 'kg', '🧄'],
+      ['Curry leaf', 'Vegetable & Fruits', 'gm', '🌿'],
+      ['Ginger', 'Vegetable & Fruits', 'kg', '🫚'],
+      ['Carrot', 'Vegetable & Fruits', 'kg', '🥕'],
+      ['Leeks', 'Vegetable & Fruits', 'kg', '🥬'],
+      ['White Cabbage', 'Vegetable & Fruits', 'kg', '🥬'],
+      ['Red Cabbage', 'Vegetable & Fruits', 'kg', '🟣'],
+      ['Bell Peppers (Green/Red/Yellow)', 'Vegetable & Fruits', 'kg', '🫑'],
+      ['Potato', 'Vegetable & Fruits', 'bag', '🥔'],
+      ['Tomato', 'Vegetable & Fruits', 'kg', '🍅'],
+      ['Lime', 'Vegetable & Fruits', 'kg', '🍋'],
+      ['Pandan leaf', 'Vegetable & Fruits', 'gm', '🍃'],
+      ['Fresh Coriander leaf', 'Vegetable & Fruits', 'gm', '🌿'],
+      ['Cucumber', 'Vegetable & Fruits', 'kg', '🥒'],
+      ['Iceberg lettuce', 'Vegetable & Fruits', 'kg', '🥗'],
+      ['Local lettuce', 'Vegetable & Fruits', 'kg', '🥬'],
+      ['Green chilli', 'Vegetable & Fruits', 'kg', '🌶️'],
+      ['Maldivian chilli', 'Vegetable & Fruits', 'gm', '🌶️'],
+      ['Broccoli', 'Vegetable & Fruits', 'kg', '🥦'],
+      ['Lemon Grass', 'Vegetable & Fruits', 'gm', '🌾'],
+      ['Kankung', 'Vegetable & Fruits', 'kg', '🌿'],
+      ['Green Beans', 'Vegetable & Fruits', 'kg', '🫛'],
+      ['Apple (Green)', 'Vegetable & Fruits', 'kg', '🍏'],
+      ['Orange', 'Vegetable & Fruits', 'kg', '🍊'],
+      ['Pineapple', 'Vegetable & Fruits', 'pcs', '🍍'],
+      ['Black Pepper', 'Masala / Spices', 'gm', '🫙'],
+      ['Chilli Powder', 'Masala / Spices', 'kg', '🌶️'],
+      ['Chilli Flex', 'Masala / Spices', 'gm', '🌶️'],
+      ['Turmeric Powder', 'Masala / Spices', 'gm', '🟡'],
+      ['Coriander Powder / Coriander Seed', 'Masala / Spices', 'gm', '🌾'],
+      ['Cumin Powder / Cumin Seed', 'Masala / Spices', 'gm', '🫘'],
+      ['Chicken Stock Powder', 'Masala / Spices', 'kg', '🍲'],
+      ['Curry Powder - (Chicken/Beef)', 'Masala / Spices', 'kg', '🍛'],
+      ['Chicken Masala', 'Masala / Spices', 'gm', '🍗'],
+      ['Biriyani Masala', 'Masala / Spices', 'gm', '🥘'],
+      ['Coriander Seeds', 'Masala / Spices', 'gm', '🌰'],
+      ['Cardamom / Star anise', 'Masala / Spices', 'gm', '⭐'],
+      ['Cinnamon Stick', 'Masala / Spices', 'gm', '🪵'],
+      ['Dried Rosemary', 'Masala / Spices', 'gm', '🌿'],
+      ['Dried Oregano', 'Masala / Spices', 'gm', '🌿'],
+      ['Dried Basil', 'Masala / Spices', 'gm', '🍃'],
+      ['Coconut Milk Powder', 'Masala / Spices', 'kg', '🥥'],
+      ['Cashew Nuts', 'Masala / Spices', 'kg', '🥜'],
+      ['Mango Chutney', 'Masala / Spices', 'kg', '🥭'],
+      ['Cloves', 'Masala / Spices', 'gm', '🤎'],
+      ['Bay leaf', 'Masala / Spices', 'gm', '🍃'],
+      ['Pasta', 'Masala / Spices', 'kg', '🍝'],
+      ['Penne', 'Masala / Spices', 'kg', '🍝'],
+      ['Spaghetti', 'Masala / Spices', 'kg', '🍝'],
+      ['Tuna Canned', 'Sauce, Paste, Canned', 'box', '🥫'],
+      ['Tomato Paste', 'Sauce, Paste, Canned', 'kg', '🥫'],
+      ['Peeled Tomato', 'Sauce, Paste, Canned', 'kg', '🍅'],
+      ['Mushroom Canned', 'Sauce, Paste, Canned', 'pcs', '🍄'],
+      ['Tomato Ketchup', 'Sauce, Paste, Canned', 'ltr', '🍾'],
+      ['Oyster Sauce', 'Sauce, Paste, Canned', 'ltr', '🍶'],
+      ['Soya Sauce', 'Sauce, Paste, Canned', 'ltr', '🍶'],
+      ['BBQ Sauce', 'Sauce, Paste, Canned', 'ltr', '🍖'],
+      ['White Vinegar', 'Sauce, Paste, Canned', 'ltr', '🧴'],
+      ['Honey', 'Sauce, Paste, Canned', 'kg', '🍯'],
+      ['Mustard Cream', 'Sauce, Paste, Canned', 'kg', '🟡'],
+      ['Baked Beans', 'Sauce, Paste, Canned', 'pcs', '🥫'],
+      ['Rose Water', 'Sauce, Paste, Canned', 'ltr', '🌹'],
+      ['Ghee', 'Sauce, Paste, Canned', 'kg', '🧈'],
+      ['Chicken (1000gm/1200gm) Whole', 'Meat / Fish / Seafood Frozen', 'kg', '🍗'],
+      ['Boneless Chicken', 'Meat / Fish / Seafood Frozen', 'kg', '🥩'],
+      ['Beef', 'Meat / Fish / Seafood Frozen', 'kg', '🥩'],
+      ['Chicken Bacon', 'Meat / Fish / Seafood Frozen', 'pkt', '🥓'],
+      ['Beef Bacon', 'Meat / Fish / Seafood Frozen', 'pkt', '🥓'],
+      ['Fresh Raw Tuna', 'Meat / Fish / Seafood Frozen', 'kg', '🐟'],
+      ['Chicken Pepperoni', 'Meat / Fish / Seafood Frozen', 'pkt', '🍕'],
+      ['Beef Pepperoni', 'Meat / Fish / Seafood Frozen', 'pkt', '🍕'],
+      ['Mutton', 'Meat / Fish / Seafood Frozen', 'kg', '🍖'],
+      ['Octopus', 'Meat / Fish / Seafood Frozen', 'kg', '🐙'],
+      ['Squid / Cuttlefish', 'Meat / Fish / Seafood Frozen', 'kg', '🦑'],
+      ['Prawns', 'Meat / Fish / Seafood Frozen', 'kg', '🦐'],
+      ['Shrimps', 'Meat / Fish / Seafood Frozen', 'kg', '🍤'],
+      ['Chicken Sausage', 'Meat / Fish / Seafood Frozen', 'pkt', '🌭'],
+      ['French Fries', 'Meat / Fish / Seafood Frozen', 'bag', '🍟'],
+      ['Chicken Nuggets', 'Meat / Fish / Seafood Frozen', 'pkt', '🍗'],
+      ['Potato wedges', 'Meat / Fish / Seafood Frozen', 'bag', '🥔'],
+      ['Tooth pick', 'Other Goods', 'box', '🪥'],
+      ['Kitchen hair net', 'Other Goods', 'pkt', '🧢'],
+      ['Hand Gloves / Lunch Sheet', 'Other Goods', 'box', '🧤'],
+      ['Plastic Bag (S/M/L/XL)', 'Other Goods', 'pkt', '🛍️'],
+      ['Dustbin Bag', 'Other Goods', 'pkt', '🗑️'],
+      ['Mama Lemon', 'Other Goods', 'ltr', '🧴'],
+      ['Sponge', 'Other Goods', 'pkt', '🧽'],
+      ['Spring Whole', 'Other Goods', 'pcs', '🌀'],
+      ['Cling Film', 'Other Goods', 'box', '🎞️'],
+      ['Aluminum Foil', 'Other Goods', 'box', '🪙'],
+      ['Takeaway Cap (S/M/L)', 'Other Goods', 'pkt', '🥤'],
+      ['Cutting Board', 'Other Goods', 'pcs', '🪵'],
+      ['Kitchen Knife', 'Other Goods', 'pcs', '🔪'],
+      ['Rubber Band', 'Other Goods', 'pkt', '⭕'],
+      ['Chilli Pest Pkt', 'Other Goods', 'box', '🌶️'],
+      ['Chafing Fuel Gel', 'Other Goods', 'pcs', '🔥'],
+      ['Lighter', 'Other Goods', 'pcs', '🔥'],
+      ['Detergent Powder', 'Other Goods', 'bag', '🧼'],
+      ['Lunch Sheet', 'Other Goods', 'pkt', '📄'],
+      ['Mozzarella Cheese', 'Dairy Products', 'kg', '🧀'],
+      ['Parmesan Cheese', 'Dairy Products', 'kg', '🧀'],
+      ['Slice Cheese', 'Dairy Products', 'pkt', '🧀'],
+      ['Cooking/Whipping Cream', 'Dairy Products', 'ltr', '🥛'],
+      ['Fresh Milk/Powder Milk', 'Dairy Products', 'ltr', '🥛'],
+      ['Butter (Salted/Unsalted)', 'Dairy Products', 'kg', '🧈'],
+      ['Mayonnaise', 'Dairy Products', 'kg', '🫙'],
+      ['Egg (White/Brown)', 'Dairy Products', 'box', '🥚'],
+      ['Yogurt', 'Dairy Products', 'kg', '🥣'],
+      ['Cooking Oil (Vegetable)', 'Oil', 'ltr', '🫗'],
+      ['Corn Oil', 'Oil', 'ltr', '🌽'],
+      ['Mustard Oil', 'Oil', 'ltr', '🟡'],
+      ['Olive Oil', 'Oil', 'ltr', '🫒'],
+      ['Sesame Oil', 'Oil', 'ltr', '🍶'],
+      ['Burger Buns', 'Bread Items', 'pkt', '🍔'],
+      ['Submarine Buns', 'Bread Items', 'pkt', '🥖'],
+      ['Sandwich Bread', 'Bread Items', 'pkt', '🍞'],
+      ['Salt', 'Dried Goods', 'kg', '🧂'],
+      ['Sugar', 'Dried Goods', 'bag', '🍬'],
+      ['Rice (Basmati)', 'Dried Goods', 'bag', '🍚'],
+      ['Rice (Red)', 'Dried Goods', 'bag', '🌾'],
+      ['Rice (Staff)', 'Dried Goods', 'bag', '🍚'],
+      ['Flour (Local)', 'Dried Goods', 'bag', '🌾'],
+      ['Corn Flour', 'Dried Goods', 'kg', '🌽'],
+      ['Bread crumbs', 'Dried Goods', 'kg', '🍞'],
+      ['Noodles Mamee', 'Dried Goods', 'box', '🍜'],
+      ['Noodles Harischandra', 'Dried Goods', 'pkt', '🍜'],
+      ['Brown Sugar', 'Dried Goods', 'kg', '🟫'],
+      ['Baking Powder', 'Dried Goods', 'gm', '🧁'],
+      ['Yeast', 'Dried Goods', 'gm', '🍞'],
+      ['Papadam', 'Dried Goods', 'pkt', '🫓'],
+      ['Cashew Nuts (Dried)', 'Dried Goods', 'kg', '🥜'],
